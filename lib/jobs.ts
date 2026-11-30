@@ -8,6 +8,10 @@ export function createJob(target: string): string {
   return id;
 }
 
+export function markDispatched(id: string) {
+  db.prepare("UPDATE security_jobs SET status = 'running' WHERE id = ?").run(id);
+}
+
 export function updateJob(id: string, status: JobStatus, result?: string) {
   db.prepare("UPDATE security_jobs SET status = ?, result = ? WHERE id = ?").run(status, result ?? null, id);
 }
