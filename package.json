@@ -1,7 +1,7 @@
 {
   "name": "my-ai-site",
   "scripts": {
-    "dev": "next dev",
+    "dev": "NODE_OPTIONS='--max-old-space-size=460' next build",
     "build": "next build",
     "start": "next start",
     "strix:worker": "tsx workers/strix-runner.ts"
