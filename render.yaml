@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: my-ai-site
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: DATA_DIR
+        value: /tmp

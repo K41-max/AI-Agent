@@ -1,0 +1,27 @@
+{
+  "name": "my-ai-site",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "strix:worker": "tsx workers/strix-runner.ts"
+  },
+  "dependencies": {
+    "next": "^15",
+    "react": "^19",
+    "react-dom": "^19",
+    "ai": "^6",
+    "@ai-sdk/openai": "^2",
+    "@ai-sdk/react": "^2",
+    "zod": "^3",
+    "better-sqlite3": "^11"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "tsx": "^4",
+    "@types/better-sqlite3": "^7",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19"
+  }
+}
