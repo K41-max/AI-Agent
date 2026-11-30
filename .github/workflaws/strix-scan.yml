@@ -1,0 +1,58 @@
+name: Strix Scan
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        required: true
+        type: string
+      target:
+        required: true
+        type: string
+      callback_url:
+        required: true
+        type: string
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Install Strix
+        run: pip install strix-agent
+        # 公式のインストール方法は要確認（pip / curl / docker pull など）
+
+      - name: Run scan
+        env:
+          STRIX_LLM: openai/${{ vars.STRIX_MODEL }}
+          LLM_API_BASE: https://integrate.api.nvidia.com/v1
+          LLM_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          strix -n -t "${{ inputs.target }}" \
+            --scan-mode quick --max-budget 10 || echo "exit=$?"
+          ls -R strix_runs || true
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strix-run-${{ inputs.job_id }}
+          path: strix_runs/
+
+      - name: Send callback
+        if: always()
+        env:
+          CALLBACK_TOKEN: ${{ secrets.STRIX_CALLBACK_TOKEN }}
+        run: |
+          RUN_DIR=$(ls -d strix_runs/* 2>/dev/null | head -1)
+          REPORT=""
+          VULNS="null"
+          if [ -n "$RUN_DIR" ] && [ -f "$RUN_DIR/penetration_test_report.md" ]; then
+            REPORT=$(jq -Rs . < "$RUN_DIR/penetration_test_report.md")
+          fi
+          if [ -n "$RUN_DIR" ] && [ -f "$RUN_DIR/vulnerabilities.json" ]; then
+            VULNS=$(cat "$RUN_DIR/vulnerabilities.json")
+          fi
+          curl -sS -X POST "${{ inputs.callback_url }}" \
+            -H "Authorization: Bearer $CALLBACK_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"jobId\":\"${{ inputs.job_id }}\",\"report\":$REPORT,\"vulnerabilities\":$VULNS}"
