@@ -1,7 +1,7 @@
 {
   "name": "my-ai-site",
   "scripts": {
-    "dev": "NODE_OPTIONS='--max-old-space-size=460' next build",
+    "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "strix:worker": "tsx workers/strix-runner.ts"
@@ -14,7 +14,10 @@
     "@ai-sdk/openai": "^2",
     "@ai-sdk/react": "^2",
     "zod": "^3",
-    "better-sqlite3": "^11"
+    "better-sqlite3": "^11",
+    "lucide-react": "^0.468.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
     "typescript": "^5",
@@ -22,6 +25,9 @@
     "@types/better-sqlite3": "^7",
     "@types/node": "^22",
     "@types/react": "^19",
-    "@types/react-dom": "^19"
+    "@types/react-dom": "^19",
+    "tailwindcss": "^3.4.17",
+    "postcss": "^8.4.49",
+    "autoprefixer": "^10.4.20"
   }
 }
