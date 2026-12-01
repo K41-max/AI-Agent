@@ -15,5 +15,5 @@ export const nvidia = createOpenAI({
 
 // モデルチェーンを返す関数
 export function modelChain(mode: Mode) {
-  return MODEL_CHAINS[mode].map((m) => ({ ...m, model: nvidia(m.id) }));
+  return MODEL_CHAINS[mode].map((m) => ({ ...m, model: nvidia.chat(m.id) }));
 }
