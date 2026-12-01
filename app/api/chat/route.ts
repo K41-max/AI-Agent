@@ -9,10 +9,7 @@ export async function POST(req: Request) {
     m.parts?.some((p: any) => p.type === "file" && p.mediaType?.startsWith("image/"))
   );
 
-  // 画像があれば Vision モデル、なければ通常のテキストモデル
-  const modelId = hasImage 
-    ? "nvidia/nemotron-nano-12b-v2-vl" 
-    : "qwen/qwen3-coder-480b-a35b-instruct";
+  const modelId = "moonshotai/kimi-k3.1-pro";
 
   const result = streamText({
     model: nvidia.chat(modelId),
