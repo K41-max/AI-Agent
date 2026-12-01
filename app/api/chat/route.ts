@@ -1,21 +1,23 @@
 import { streamText, convertToModelMessages } from "ai";
-import { modelChain } from "@/lib/nvidia";
+import { nvidia } from "@/lib/nvidia";
 
 export async function POST(req: Request) {
   const { messages } = await req.json();
-  const chain = modelChain("chat");
+  
+  // メッセージの中に画像が含まれているかチェック
+  const hasImage = messages.some((m: any) => 
+    m.parts?.some((p: any) => p.type === "file" && p.mediaType?.startsWith("image/"))
+  );
 
-  for (const entry of chain) {
-    try {
-      const result = streamText({
-        model: entry.model,
-        messages: await convertToModelMessages(messages),
-      });
-      return result.toUIMessageStreamResponse();
-    } catch (e: any) {
-      if (e?.statusCode === 429) continue; // 次のモデルへ
-      throw e;
-    }
-  }
-  return new Response("All models rate-limited", { status: 429 });
+  // 画像があれば Vision モデル、なければ通常のテキストモデル
+  const modelId = hasImage 
+    ? "nvidia/nemotron-nano-12b-v2-vl" 
+    : "qwen/qwen3-coder-480b-a35b-instruct";
+
+  const result = streamText({
+    model: nvidia.chat(modelId),
+    messages: await convertToModelMessages(messages),
+  });
+  
+  return result.toUIMessageStreamResponse();
 }
