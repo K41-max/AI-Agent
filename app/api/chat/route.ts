@@ -9,7 +9,7 @@ export async function POST(req: Request) {
     m.parts?.some((p: any) => p.type === "file" && p.mediaType?.startsWith("image/"))
   );
 
-  const modelId = "moonshotai/kimi-k3.1-pro";
+  const modelId = "mistralai/mistral-large-4-1t-a52b";
 
   const result = streamText({
     model: nvidia.chat(modelId),
